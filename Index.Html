@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTN Simulator - พอร์ตโฟลิโอ วิทยาการคอมพิวเตอร์</title>
+    <!-- โหลด Tailwind CSS สำหรับการออกแบบที่ทันสมัย -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ตั้งค่า Font Inter สำหรับรูปลักษณ์ที่เป็นมืออาชีพ -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Dark background inspired by space/coding themes */
+            color: #ffffff;
+            /* ต้องกำหนดให้ Body เป็น relative หรืออย่างอื่นที่ไม่ใช่ fixed เพื่อให้ content อยู่เหนือพื้นหลัง */
+            position: relative;
+            z-index: 0;
+        }
+        .node-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        /* ------------------
+           CUSTOM COLOR BENDS EFFECT 
+           ------------------ */
+        .color-bends-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -10; /* Ensure it is behind all content */
+        }
+
+        .gradient-blob {
+            position: absolute;
+            width: 80vw; /* ใช้หน่วย vw/vh เพื่อให้ Responsive */
+            height: 80vw;
+            border-radius: 50%;
+            opacity: 0.5; /* ปรับความทึบให้ดูนุ่มนวล */
+            filter: blur(150px); /* Heavy blur เพื่อให้ดูเหมือน Gradient ขนาดใหญ่ */
+            animation: moveGradient 30s infinite alternate ease-in-out;
+            will-change: transform; /* เพิ่มประสิทธิภาพแอนิเมชัน */
+        }
+
+        /* Specific positions and colors for the blobs */
+        #blob1 {
+            background: #6366f1; /* Indigo */
+            top: -20%;
+            left: -20%;
+            transform: translate(0%, 0%) rotate(0deg);
+        }
+
+        #blob2 {
+            background: #ec4899; /* Pink */
+            bottom: -30%;
+            right: -25%;
+            animation-delay: -10s;
+            transform: translate(0%, 0%) rotate(10deg);
+        }
+        
+        #blob3 {
+            background: #22d3ee; /* Cyan */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-5deg);
+            animation-duration: 25s;
+            animation-delay: -5s;
+        }
+
+        /* Keyframes for the slow, bending movement */
+        @keyframes moveGradient {
+            0% {
+                transform: translate(0vw, 0vh) rotate(0deg);
+            }
+            50% {
+                transform: translate(10vw, 10vh) rotate(5deg);
+            }
+            100% {
+                transform: translate(-5vw, -5vh) rotate(-10deg);
+            }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    
+    <!-- Animated Color Bends Background -->
+    <div class="color-bends-bg">
+        <div id="blob1" class="gradient-blob"></div>
+        <div id="blob2" class="gradient-blob"></div>
+        <div id="blob3" class="gradient-blob"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10"> <!-- เพิ่ม z-10 ให้เนื้อหาหลักอยู่เหนือพื้นหลัง -->
+        
+        <!-- ส่วนหัวและคำอธิบายโครงการ -->
+        <header class="text-center mb-12 p-6 bg-gray-800 rounded-2xl shadow-2xl">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-blue-400 mb-2 tracking-tight">
+                DTN Simulation: สื่อสารข้ามดวงดาว
+            </h1>
+            <p class="text-xl text-gray-300">
+                ผลงานพอร์ตโฟลิโอ: ความเข้าใจเชิงลึกในเครือข่ายที่ทนทานต่อความล่าช้า (Delay Tolerant Networking)
+            </p>
+        </header>
+
+        <!-- แผงข้อมูลและคำอธิบาย (Responsive Layout) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            
+            <!-- การจำลอง DTN คืออะไร -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border-t-4 border-blue-500">
+                <h2 class="text-2xl font-bold mb-3 text-blue-400">Delay Tolerant Networking (DTN)</h2>
+                <p class="text-gray-400">
+                    DTN ไม่ได้ใช้ TCP/IP แบบเดิม แต่ใช้สถาปัตยกรรม **Bundle Protocol** โดยมีหลักการ "Store-Carry-Forward" (เก็บ-ถือไว้-ส่งต่อ) เหมาะสำหรับสภาพแวดล้อมที่คาดการณ์ได้ยาก
+                </p>
+                <ul class="list-disc list-inside mt-3 text-gray-300 space-y-1">
+                    <li><span class="font-semibold">ความล่าช้าสูง (High Delay):</span> แสงใช้เวลา 4-20 นาทีในการเดินทางไปกลับระหว่างโลก-ดาวอังคาร.</li>
+                    <li><span class="font-semibold">ไม่มีเส้นทางสิ้นสุด (No End-to-End):</span> การเชื่อมต่อถูกตัดขาดตามตำแหน่งโคจรของดาว.</li>
+                </ul>
+            </div>
+
+            <!-- คำอธิบายโครงการและทักษะที่แสดง -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border-t-4 border-green-500">
+                <h2 class="text-2xl font-bold mb-3 text-green-400">จุดเด่นของโครงการ</h2>
+                <p class="text-gray-400">
+                    โปรเจกต์นี้แสดงให้เห็นถึงทักษะในการประยุกต์ทฤษฎีเครือข่ายขั้นสูงมาสู่การปฏิบัติ และการสร้าง Web UI/UX ที่ตอบสนอง
+                </p>
+                <ul class="list-disc list-inside mt-3 text-gray-300 space-y-1">
+                    <li><span class="font-semibold">Network Modeling:</span> การสร้างแบบจำลองการสื่อสารและ Contact Plan.</li>
+                    <li><span class="font-semibold">Visualization:</span> การแสดงผลความล่าช้าแบบ Real-time.</li>
+                    <li><span class="font-semibold">Responsive Design:</span> การใช้งาน Tailwind CSS เพื่อรองรับ Mobile-First.</li>
+                </ul>
+            </div>
+
+            <!-- ภาษาและเทคโนโลยีที่ใช้ -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border-t-4 border-purple-500">
+                <h2 class="text-2xl font-bold mb-3 text-purple-400">Technology Stack</h2>
+                <p class="text-gray-400">
+                    เลือกใช้เทคโนโลยีพื้นฐานเพื่อเน้นความเข้าใจในหลักการทำงานโดยไม่พึ่งพา Library ที่ซับซ้อนมากเกินไป
+                </p>
+                <ul class="list-disc list-inside mt-3 text-gray-300 space-y-1">
+                    <li><span class="font-semibold">HTML5:</span> โครงสร้างหลัก</li>
+                    <li><span class="font-semibold">Tailwind CSS:</span> การจัดรูปแบบและ Responsive Design</li>
+                    <li><span class="font-semibold">Vanilla JavaScript:</span> Logic การจำลอง DTN และการอัปเดตสถานะ</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ส่วนจำลอง DTN หลัก -->
+        <section class="bg-gray-900 p-6 md:p-10 rounded-2xl shadow-2xl border border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-400 text-center">
+                จำลองการสื่อสาร: โลก (Earth) → โคจรดาวอังคาร (Orbiter) → ยานสำรวจ (Rover)
+            </h2>
+
+            <!-- แผงควบคุมและสถานะ -->
+            <div class="flex flex-col md:flex-row justify-between items-center bg-gray-800 p-4 rounded-xl mb-6">
+                <div class="text-lg mb-4 md:mb-0">
+                    <span class="font-semibold text-gray-300">สถานะ: </span>
+                    <span id="bundle-status" class="text-yellow-300 font-bold">กำลังรอ Bundle</span>
+                </div>
+                <div class="text-lg">
+                    <span class="font-semibold text-gray-300">ความล่าช้าสะสม (Latency): </span>
+                    <span id="current-latency" class="text-red-400 font-bold">0 วินาที</span>
+                </div>
+                <button onclick="startSimulation()" id="start-btn" class="mt-4 md:mt-0 px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition duration-300 shadow-md">
+                    เริ่มส่ง Bundle (โลก → ดาวอังคาร)
+                </button>
+            </div>
+
+            <!-- การแสดงผล Node และการส่งข้อมูล -->
+            <div class="flex flex-col sm:flex-row justify-between items-center text-center space-y-8 sm:space-y-0 sm:space-x-4">
+                
+                <!-- Node 1: Earth Station -->
+                <div class="node-container relative flex-1 p-4 rounded-xl border border-gray-700 w-full sm:w-1/3 transition duration-500 transform scale-100 hover:scale-105" id="node-earth">
+                    <div class="node-icon">🌍</div>
+                    <p class="text-xl font-semibold mt-2">โลก (Earth Station)</p>
+                    <p class="text-sm text-green-400 mt-1">Bundle Generation</p>
+                </div>
+
+                <!-- Link 1: Earth to Orbiter -->
+                <div class="link-container flex-1 w-full sm:w-auto p-2">
+                    <div id="link-1" class="h-2 sm:h-auto sm:w-2 bg-gray-700 rounded-full transition-all duration-500 ease-in-out mx-auto sm:mx-0"></div>
+                    <p class="text-xs text-gray-500 mt-1">Link 1: Intermittent</p>
+                </div>
+
+                <!-- Node 2: Mars Orbiter -->
+                <div class="node-container relative flex-1 p-4 rounded-xl border border-gray-700 w-full sm:w-1/3 transition duration-500 transform scale-100 hover:scale-105" id="node-orbiter">
+                    <div class="node-icon">🛰️</div>
+                    <p class="text-xl font-semibold mt-2">โคจรดาวอังคาร (Orbiter)</p>
+                    <p class="text-sm text-yellow-400 mt-1">Store-Carry-Forward</p>
+                </div>
+
+                <!-- Link 2: Orbiter to Rover -->
+                <div class="link-container flex-1 w-full sm:w-auto p-2">
+                    <div id="link-2" class="h-2 sm:h-auto sm:w-2 bg-gray-700 rounded-full transition-all duration-500 ease-in-out mx-auto sm:mx-0"></div>
+                    <p class="text-xs text-gray-500 mt-1">Link 2: Low-Bandwidth</p>
+                </div>
+
+                <!-- Node 3: Mars Rover -->
+                <div class="node-container relative flex-1 p-4 rounded-xl border border-gray-700 w-full sm:w-1/3 transition duration-500 transform scale-100 hover:scale-105" id="node-rover">
+                    <div class="node-icon">🚜</div>
+                    <p class="text-xl font-semibold mt-2">ยานสำรวจ (Rover)</p>
+                    <p class="text-sm text-red-400 mt-1">Bundle Termination</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+        // โครงสร้าง Node สำหรับการจำลอง
+        const NODES = {
+            EARTH: 0,
+            ORBITER: 1,
+            ROVER: 2,
+        };
+
+        // สถานะ Bundle
+        const STATUS = {
+            IDLE: 0,
+            SENT_TO_ORBITER: 1,
+            STORED_ON_ORBITER: 2,
+            SENT_TO_ROVER: 3,
+            DELIVERED: 4,
+        };
+
+        let simState = STATUS.IDLE;
+        let simInterval = null;
+        let latency = 0;
+        let simTime = 0; // Simulation time in seconds
+
+        // Config การจำลอง: แสดงให้เห็น "Contact Plan" (ตารางเวลาการติดต่อ)
+        // Link 1 (Earth -> Orbiter): เปิดทุกๆ 100 วินาที เป็นเวลา 20 วินาที
+        const LINK1_CONTACT_WINDOW_START = 100;
+        const LINK1_CONTACT_WINDOW_DURATION = 20;
+        const LINK1_CYCLE = 200;
+        
+        // Link 2 (Orbiter -> Rover): เปิดทุกๆ 150 วินาที เป็นเวลา 30 วินาที
+        const LINK2_CONTACT_WINDOW_START = 150;
+        const LINK2_CONTACT_WINDOW_DURATION = 30;
+        const LINK2_CYCLE = 300;
+
+
+        // ฟังก์ชันในการอัปเดต UI และสถานะ
+        function updateUI() {
+            document.getElementById('current-latency').textContent = `${latency.toFixed(1)} วินาที`;
+
+            // Reset UI Colors
+            document.querySelectorAll('.node-container').forEach(el => el.classList.remove('bg-green-600', 'bg-yellow-600', 'bg-red-600'));
+            document.querySelectorAll('.link-container div').forEach(el => el.classList.replace('bg-green-500', 'bg-gray-700'));
+
+            const statusEl = document.getElementById('bundle-status');
+            const link1El = document.getElementById('link-1');
+            const link2El = document.getElementById('link-2');
+
+            // อัปเดตสถานะตาม simState
+            switch (simState) {
+                case STATUS.IDLE:
+                    statusEl.textContent = 'กำลังรอคำสั่ง...';
+                    document.getElementById('node-earth').classList.add('bg-green-600');
+                    break;
+                case STATUS.SENT_TO_ORBITER:
+                    statusEl.textContent = 'Bundle กำลังเดินทางไปยัง Orbiter';
+                    link1El.classList.replace('bg-gray-700', 'bg-green-500');
+                    document.getElementById('node-earth').classList.add('bg-green-600');
+                    break;
+                case STATUS.STORED_ON_ORBITER:
+                    statusEl.textContent = `Orbiter กำลัง "Store-Carry" (รอ Contact Window)`;
+                    document.getElementById('node-orbiter').classList.add('bg-yellow-600');
+                    // แสดงสถานะ Contact Window
+                    const timeInCycle1 = simTime % LINK1_CYCLE;
+                    const isLink1Open = timeInCycle1 >= LINK1_CONTACT_WINDOW_START && timeInCycle1 < (LINK1_CONTACT_WINDOW_START + LINK1_CONTACT_WINDOW_DURATION);
+                    link1El.style.backgroundColor = isLink1Open ? '#10b981' : '#4b5563'; // Green if open, Gray if closed
+                    break;
+                case STATUS.SENT_TO_ROVER:
+                    statusEl.textContent = 'Bundle ถูกส่งต่อให้ Rover';
+                    document.getElementById('node-orbiter').classList.add('bg-yellow-600');
+                    link2El.classList.replace('bg-gray-700', 'bg-green-500');
+                    break;
+                case STATUS.DELIVERED:
+                    statusEl.textContent = 'ส่งสำเร็จ! Latency สุดท้าย: ' + latency.toFixed(1) + ' วินาที';
+                    document.getElementById('node-rover').classList.add('bg-red-600');
+                    clearInterval(simInterval);
+                    
+                    // FIX: Re-enable the button when simulation finishes
+                    document.getElementById('start-btn').disabled = false;
+                    document.getElementById('start-btn').textContent = 'เริ่มใหม่';
+                    document.getElementById('start-btn').onclick = () => window.location.reload();
+                    break;
+            }
+        }
+
+        // Logic การจำลอง DTN
+        function simulationStep() {
+            simTime += 1;
+            latency += 1;
+
+            if (simState === STATUS.SENT_TO_ORBITER) {
+                // สมมติว่าใช้เวลา 10 วินาทีในการเดินทาง (เวลาแฝงในการส่งสัญญาณขั้นต่ำ)
+                if (latency >= 10) { 
+                    simState = STATUS.STORED_ON_ORBITER;
+                }
+            } else if (simState === STATUS.STORED_ON_ORBITER) {
+                // 1. ตรวจสอบว่า Link 1 เปิดหรือไม่ (เพื่อแสดงการรอ Contact Plan)
+                const timeInCycle1 = simTime % LINK1_CYCLE;
+                const isLink1Open = timeInCycle1 >= LINK1_CONTACT_WINDOW_START && timeInCycle1 < (LINK1_CONTACT_WINDOW_START + LINK1_CONTACT_WINDOW_DURATION);
+
+                // 2. ตรวจสอบว่า Link 2 เปิดหรือไม่ (สำหรับการส่งต่อไปยัง Rover)
+                const timeInCycle2 = simTime % LINK2_CYCLE;
+                const isLink2Open = timeInCycle2 >= LINK2_CONTACT_WINDOW_START && timeInCycle2 < (LINK2_CONTACT_WINDOW_START + LINK2_CONTACT_WINDOW_DURATION);
+
+                // Orbiter จะ "ส่งต่อ" (Forward) เมื่อ Contact Window เปิด
+                if (isLink2Open) {
+                    simState = STATUS.SENT_TO_ROVER;
+                }
+            } else if (simState === STATUS.SENT_TO_ROVER) {
+                // สมมติว่าใช้เวลา 5 วินาทีในการส่งจาก Orbiter ไป Rover
+                if (simState === STATUS.SENT_TO_ROVER && latency >= 15) { // 10 (Earth->Orbiter) + 5 (Orbiter->Rover)
+                    simState = STATUS.DELIVERED;
+                }
+            }
+            
+            // แสดง Latency ที่เพิ่มขึ้นตลอดเวลา
+            updateUI();
+        }
+
+        function startSimulation() {
+            if (simInterval) clearInterval(simInterval);
+            
+            // Initial State: Bundle ถูกสร้างขึ้นที่ Earth
+            simState = STATUS.SENT_TO_ORBITER;
+            latency = 0;
+            simTime = 0;
+            
+            document.getElementById('start-btn').textContent = 'กำลังจำลอง...';
+            document.getElementById('start-btn').disabled = true; // Button disabled here
+
+            // เริ่มการจำลอง, อัปเดตทุก 100ms เพื่อให้ดูว่า Latency เพิ่มขึ้นแบบ "Real-time"
+            simInterval = setInterval(simulationStep, 100); 
+
+            updateUI();
+        }
+
+        // เริ่มต้น UI เมื่อโหลดหน้าเว็บ
+        window.onload = function() {
+            updateUI(); // Set initial state
+        };
+
+    </script>
+</body>
+</html>
